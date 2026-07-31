@@ -1,3 +1,4 @@
+import customtkinter as ctk
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 import urllib.request
@@ -339,7 +340,7 @@ VULN_KNOWLEDGE_BASE = {
 # ==========================================
 # MULTI-VECTOR VULNERABILITY SCANNER INTERFACE ENGINE
 # ==========================================
-class AdvancedVulnerabilityScannerApp(tk.Tk):
+class AdvancedVulnerabilityScannerApp(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.title("ShieldScan AI Pro - Web Vulnerability Assessment Suite")
@@ -629,7 +630,12 @@ class AdvancedVulnerabilityScannerApp(tk.Tk):
             
             self.run_server_directory_traversal_checks(target_url)
             if self.terminate_signal: raise InterruptedError()
-
+            # STEP 5.b: Run full-knowledge checks to ensure every known vulnerability
+            # is evaluated using heuristic checks that reuse response, headers and forms.
+            try:
+                self.run_full_knowledge_checks(resp_headers, html_body, discovered_forms, target_url)
+            except Exception:
+                pass
             # STEP 6: Commit Log Operations to Local History Store
             self.update_status_msg("Archiving findings to local historical repository database...", "#34d399")
             if self.current_scan_findings:
@@ -672,8 +678,8 @@ class AdvancedVulnerabilityScannerApp(tk.Tk):
                 self.register_vulnerability_finding("COOKIE_UNSAFE")
 
     def discover_and_evaluate_html_forms(self, html_content):
-        # Extract HTML form blocks using clean regex parsing
-        form_blocks = re.findall(r'<form[^>]*>(.*?)</form>', html_content, re.IGNORECASE | re.DOTALL)
+        # Extract full HTML form blocks (including opening tag) using regex parsing
+        form_blocks = re.findall(r'(<form[^>]*>.*?</form>)', html_content, re.IGNORECASE | re.DOTALL)
         discovered_forms = []
         
         csrf_flag_found = False
@@ -795,6 +801,58 @@ class AdvancedVulnerabilityScannerApp(tk.Tk):
                         break # Prevent redundant tracking items
             except Exception:
                 pass
+
+    def run_full_knowledge_checks(self, headers, html_body, discovered_forms, base_url):
+        """Run heuristic checks keyed to every entry in VULN_KNOWLEDGE_BASE so
+        the scanner evaluates all known vulnerability types using available
+        response headers, body content and discovered form inputs.
+        """
+        try:
+            # Header-based evaluations
+            if "X-Frame-Options" not in headers and "Content-Security-Policy" not in headers:
+                self.register_vulnerability_finding("CLICKJACK")
+
+            if "Content-Security-Policy" not in headers:
+                self.register_vulnerability_finding("CSP")
+
+            if "X-Content-Type-Options" not in headers:
+                self.register_vulnerability_finding("XCONTENT")
+
+            if "Server" in headers or "X-Powered-By" in headers:
+                self.register_vulnerability_finding("SERVER_BANNER")
+
+            cookie_header = headers.get("Set-Cookie", "")
+            if cookie_header:
+                cookie_lower = cookie_header.lower()
+                if "httponly" not in cookie_lower or "secure" not in cookie_lower:
+                    self.register_vulnerability_finding("COOKIE_UNSAFE")
+
+            # Forms / CSRF
+            if discovered_forms:
+                has_inputs = any(f.get('inputs') for f in discovered_forms)
+                csrf_found = False
+                for f in discovered_forms:
+                    for inp in f.get('inputs', []):
+                        if any(tok in inp.lower() for tok in ["csrf", "token", "xsrf", "authenticity"]):
+                            csrf_found = True
+                if has_inputs and not csrf_found:
+                    self.register_vulnerability_finding("CSRF_MISSING")
+
+            # Body content heuristics
+            body_lower = (html_body or "").lower()
+            sql_errors = ["sql syntax", "mysql_fetch", "ora-", "postgre", "sqlite3.error", "unclosed quotation mark"]
+            if any(err in body_lower for err in sql_errors):
+                self.register_vulnerability_finding("SQLI")
+
+            if "<script>alert(" in body_lower or "shieldscanxss" in body_lower:
+                self.register_vulnerability_finding("XSS")
+
+            if "index of /" in body_lower or "directory listing for" in body_lower:
+                self.register_vulnerability_finding("DIR_LIST")
+
+        except Exception:
+            # Non-fatal: heuristics best-effort only
+            pass
 
     def register_vulnerability_finding(self, knowledge_base_key):
         # Verify if finding matches unique items inside our active list tracker structure
