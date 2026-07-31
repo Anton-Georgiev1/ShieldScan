@@ -6,7 +6,9 @@ import sys
 # Ensure project root is on sys.path so tests can be run directly
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from web_scanner_app import DatabaseManager, WebScannerApp, VULN_KNOWLEDGE_BASE
+from web_scanner.db import DatabaseManager
+from shield_scan import WebScannerApp
+from web_scanner.vulns import VULN_KNOWLEDGE_BASE
 
 
 class TestScannerCore(unittest.TestCase):
