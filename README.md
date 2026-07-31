@@ -52,12 +52,12 @@ Enter a target URL and press **Launch Audit Scan** to start. Use the built-in co
 
 ## Project Structure
 
-- `shield_scan.py` — main GUI application and scan engine
-- `web_scanner/db.py` — local SQLite storage for scan history
-- `web_scanner/report.py` — PDF export generator
-- `web_scanner/vulns.py` — vulnerability knowledge base and remediation content
-- `tests/test_web_scanner.py` — unit tests for scanning and persistence functionality
-- `requirements.txt` — Python dependency list
+- `shield_scan.py` - main GUI application and scan engine
+- `web_scanner/db.py` - local SQLite storage for scan history
+- `web_scanner/report.py` - PDF export generator
+- `web_scanner/vulns.py` - vulnerability knowledge base and remediation content
+- `tests/test_web_scanner.py` - unit tests for scanning and persistence functionality
+- `requirements.txt` - Python dependency list
 
 ## Usage Notes
 
