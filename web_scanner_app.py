@@ -332,7 +332,7 @@ VULN_KNOWLEDGE_BASE = {
         "title": "Missing Anti-Cross-Site Request Forgery (CSRF) Form Verification",
         "severity": "HIGH",
         "description": "Data forms use state-changing POST endpoints but lack a structural validation token field. Threat actors can use cross-domain redirects to execute unauthorized state changes (like password resets) on behalf of authenticated users.",
-        "remediation": "Embed unique, cryptographically secure anti-CSRF random payload string parameters inside active form sessions, confirming tracking match values across all state mutation handshakes.\n\nExample Fix Matrix:\n```\n&lt;!-- Include a unique session tracking code hidden token parameter --&gt;\n&lt;input type="hidden" name="csrf_token" value="&lt;?php echo $_SESSION['csrf_token']; ?&gt;" /&gt;\n```"
+        "remediation": """Embed unique, cryptographically secure anti-CSRF random payload string parameters inside active form sessions, confirming tracking match values across all state mutation handshakes.\n\nExample Fix Matrix:\n```\n&lt;!-- Include a unique session tracking code hidden token parameter --&gt;\n&lt;input type='hidden' name='csrf_token' value='&lt;?php echo $_SESSION['csrf_token']; ?&gt;' /&gt;\n```"""
     },
 }
 
@@ -343,7 +343,7 @@ class AdvancedVulnerabilityScannerApp(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("ShieldScan AI Pro - Web Vulnerability Assessment Suite")
-        self.geometry("1150, 750")
+        self.geometry("1150x750")
         self.configure(bg="#0f172a") # Elegant Dark Tailwinds BG slate color
         
         self.db = DatabaseManager()
@@ -681,10 +681,10 @@ class AdvancedVulnerabilityScannerApp(tk.Tk):
 
         for form in form_blocks:
             # Identify action attributes inside the isolated framework structure
-            action_match = re.search(r'action=["']([^"']*)["']', form, re.IGNORECASE)
+            action_match = re.search(r'action=["\']([^"\']*)["\']', form, re.IGNORECASE)
             action_url = action_match.group(1) if action_match else ""
             
-            method_match = re.search(r'method=["']([^"']*)["']', form, re.IGNORECASE)
+            method_match = re.search(r'method=["\']([^"\']*)["\']', form, re.IGNORECASE)
             method_type = method_match.group(1).upper() if method_match else "GET"
 
             # Parse structural text inputs fields inside this specific block configuration
@@ -693,8 +693,8 @@ class AdvancedVulnerabilityScannerApp(tk.Tk):
             
             for inp in input_fields:
                 form_has_inputs = True
-                name_match = re.search(r'name=["']([^"']*)["']', inp, re.IGNORECASE)
-                type_match = re.search(r'type=["']([^"']*)["']', inp, re.IGNORECASE)
+                name_match = re.search(r'name=["\']([^"\']*)["\']', inp, re.IGNORECASE)
+                type_match = re.search(r'type=["\']([^"\']*)["\']', inp, re.IGNORECASE)
                 
                 inp_type = type_match.group(1).lower() if type_match else "text"
                 if name_match:
