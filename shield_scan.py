@@ -211,6 +211,9 @@ class WebScannerApp(ctk.CTk):
         
         self.delete_hist_btn = ttk.Button(hist_btn_row, text="Remove Log Entry", style="Danger.TButton", command=self.delete_selected_history_row)
         self.delete_hist_btn.pack(side="left")
+        
+        self.delete_all_btn = ttk.Button(hist_btn_row, text="Remove All Logs", style="Danger.TButton", command=self.delete_all_history)
+        self.delete_all_btn.pack(side="left", padx=(6,0))
 
     # ==========================================
     # SCAN OPERATIONAL CONTROL WORKFLOWS
@@ -708,6 +711,15 @@ class WebScannerApp(ctk.CTk):
             self.db.delete_scan(scan_id)
             self.refresh_scan_history_ui()
             self.update_status_msg(f"Successfully deleted scan record column profile ID {scan_id} from storage rows.", "#ef4444")
+
+    def delete_all_history(self):
+        if messagebox.askyesno("Confirm Remove All", "Permanently delete ALL stored scan logs and vulnerabilities from local history? This cannot be undone."):
+            try:
+                self.db.delete_all_scans()
+                self.refresh_scan_history_ui()
+                self.update_status_msg("All historical scan logs removed.", "#ef4444")
+            except Exception as e:
+                messagebox.showerror("Deletion Error", f"Failed to remove all history: {e}")
 
 
 # ==========================================
