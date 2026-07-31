@@ -94,3 +94,14 @@ class DatabaseManager:
             conn.close()
         except Exception as e:
             print(f"Error deleting scan entry: {e}")
+
+    def delete_all_scans(self):
+        try:
+            conn = sqlite3.connect(self.db_name)
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM vulnerabilities")
+            cursor.execute("DELETE FROM scans")
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            print(f"Error deleting all scan entries: {e}")
