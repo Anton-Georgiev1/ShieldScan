@@ -340,7 +340,7 @@ VULN_KNOWLEDGE_BASE = {
 # ==========================================
 # MULTI-VECTOR VULNERABILITY SCANNER INTERFACE ENGINE
 # ==========================================
-class AdvancedVulnerabilityScannerApp(ctk.CTk):
+class WebScannerApp(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.title("ShieldScan AI Pro - Web Vulnerability Assessment Suite")
@@ -1033,5 +1033,5 @@ class AdvancedVulnerabilityScannerApp(ctk.CTk):
 # SYSTEM RUNTIME ENTRY METHOD INITIALIZATION
 # ==========================================
 if __name__ == "__main__":
-    app = AdvancedVulnerabilityScannerApp()
+    app = WebScannerApp()
     app.mainloop()
