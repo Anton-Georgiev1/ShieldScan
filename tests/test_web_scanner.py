@@ -45,6 +45,27 @@ class TestScannerCore(unittest.TestCase):
         self.assertTrue(len(details) >= 1)
         os.unlink(tmp.name)
 
+    def test_delete_all_scans_removes_history(self):
+        tmp = tempfile.NamedTemporaryFile(delete=False)
+        tmp.close()
+        db = DatabaseManager(db_name=tmp.name)
+        # add two scans
+        db.save_scan('http://example.com', [{'title': 't1', 'severity': 'LOW', 'description': 'd', 'remediation': 'r'}])
+        db.save_scan('http://example.org', [{'title': 't2', 'severity': 'HIGH', 'description': 'd2', 'remediation': 'r2'}])
+
+        history = db.get_history()
+        self.assertTrue(len(history) >= 2)
+
+        # delete all and verify
+        db.delete_all_scans()
+        history_after = db.get_history()
+        self.assertEqual(len(history_after), 0)
+        # details should be empty for any previous id
+        # create a dummy id check
+        details_after = db.get_scan_details(1)
+        self.assertEqual(len(details_after), 0)
+        os.unlink(tmp.name)
+
 
 if __name__ == '__main__':
     unittest.main()
